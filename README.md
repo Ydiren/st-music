@@ -47,7 +47,9 @@ If an older Node installation shadows Homebrew's, use
 In **Your collection**, use **Choose folder** for direct read-only directory
 access when the browser provides it. Alternatively use **Select a folder
 (compatible mode)**, which uses the browser's directory file input and is also
-available when direct folder access is unsupported.
+available when direct folder access is unsupported. **Select ZIP files** adds
+archives directly. Selecting another source adds to or reconnects the existing
+library; it does not replace the catalog.
 
 The scanner discovers `.sndh`, `.snd`, and `.ym` files in subfolders and inside
 `.zip` archives, ignoring extension case. SHA-256 of the complete file bytes
@@ -84,8 +86,31 @@ byte ranges, not buffered as whole archives; music members are extracted
 individually for inspection. Selection reopens the archive and extracts the
 member again. Compatible folder mode uses the browser-provided File snapshots;
 direct directory access re-reads current files. Extracted bytes are discarded,
-not cached or written into persistent storage. The app does not upload music or
-retain the collection across visits. Reselect the folder after refreshing.
+not cached or written into persistent storage. The app does not upload music.
+
+Catalog metadata, content hashes, stable track IDs, and every source location
+are saved in IndexedDB after indexing finishes. Supported directory handles are
+saved too, without copying the music. Reload restores the catalog and checks
+saved handles without opening a permission prompt. A track is available only
+when at least one current source can be read and matches its indexed bytes.
+Missing, changed, or unpermitted sources remain visible as unavailable, with
+playback disabled when no source is accessible.
+
+Use **Reconnect saved folders** to request read access to saved handles and
+recheck files. If handles are unsupported or access cannot be restored, reselect
+the original folder or ZIP. Compatible folder selections reconnect by folder
+name and relative path; directly selected ZIPs reconnect by archive filename.
+Content hashes preserve track identity even across different sources. Repeating
+a selection does not add duplicate tracks or duplicate locations. Compatible
+mode's File snapshots last only for the current visit and must be reselected
+after reload. Previously cataloged versions of changed files remain unavailable
+unless another matching source exists.
+
+The catalog is local to the browser profile and site origin (including port).
+Clearing site data removes it; private browsing and storage policies may limit
+retention. Storage failures are reported rather than treated as successful
+saves. Playlists, catalog export, and offline application loading are separate
+features.
 
 Nested ZIPs are not traversed. Password-protected members remain visible but
 cannot be played. Corrupt archives report their source paths and do not stop
@@ -106,12 +131,15 @@ engine memory capacity.
 - `app.js`, `index.html`, `style.css`: local loading, credits, and transport UI.
 - `collection.js`: folder selection, search/sort controls, paginated metadata
   results, inspectable source locations, and handoff to the transport. Stable
-  entry IDs survive sorting; query revisions reject stale responses.
+  entry IDs survive sorting and reload; query revisions reject stale responses.
 - `collection-worker.js`: recursive discovery, SHA-256 content identity,
-  AtariAudio metadata inspection, cached filtering/sorting, and verified
-  multi-source playback reads. Only the current page is sent to the UI. Fallback
-  relative paths are sent explicitly because nonstandard File properties are
-  not a reliable structured-cloning contract.
+  catalog restoration/reconnection, AtariAudio metadata inspection, cached
+  filtering/sorting, and verified multi-source playback reads. Only the current
+  page is sent to the UI. Fallback relative paths are sent explicitly because
+  nonstandard File properties are not a reliable structured-cloning contract.
+- `catalog-store.js`: IndexedDB catalog snapshots and saved directory-handle
+  lookup for explicit user-initiated permission requests. Runtime Files, Blobs,
+  and extracted audio bytes are not stored.
 - `zip-archive.js`: range-based ZIP enumeration and bounded, CRC-checked member
   extraction, using zip.js 2.24.0 inside the existing collection worker.
 - `scripts/zip-assets.mjs`: copies the self-contained ZIP module and license
@@ -136,9 +164,9 @@ are required.
 ## Current scope and verification
 
 Playback supports numbered subtune selection and continuous looping, with a
-session-only searchable, sortable library of content-deduplicated loose and
-ZIP-contained music. Persistence, queue/duration policies, visualization,
-mute/solo, and offline app caching are not yet implemented.
+persistent searchable, sortable library of content-deduplicated loose and
+ZIP-contained music. Queue/duration policies, visualization, mute/solo, and
+offline app caching are not yet implemented.
 
 Browser smoke checks exercised Comic Bakery at 48 kHz through the actual
 AudioWorklet: non-silent varying PCM, pause position preservation, resume, zero
@@ -191,6 +219,17 @@ temporary origin-private storage exercised deleted-source fallback, changed-byte
 rejection, ZIP fallback (including a preceding non-music member), all-sources-
 absent errors, and recovery when a source returned. Source rows were visually
 checked. Fixtures were supplied programmatically, not through native choosers.
+
+Catalog-persistence checks in Chromium exercised reload with stable IDs and
+duplicate source locations, unavailable/disabled selection-based tracks,
+compatible-folder reselection, automatic reuse of permitted directory handles,
+explicit reconnection after deleted files returned, and standalone ZIP
+reselection without duplicate catalog rows or locations. IndexedDB snapshots
+were inspected for the absence of File/Blob/audio buffers. Reconnection and
+indexing retained running audio with non-silent PCM. Unavailable source rows
+were visually checked. Handles came from temporary origin-private storage and
+FileLists were supplied programmatically; native chooser/permission prompts and
+Firefox/Safari remain manual verification items.
 
 Run `npm test` for the ZIP regression suite (Emscripten is not needed for these
 tests). Independent fixtures cover stored/deflated members, Unicode names,

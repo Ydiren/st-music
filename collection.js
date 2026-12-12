@@ -1,3 +1,5 @@
+import { savedDirectories } from './catalog-store.js';
+
 const PAGE_SIZE = 100;
 
 export class CollectionBrowser {
@@ -10,6 +12,10 @@ export class CollectionBrowser {
     this.scanned = 0;
     this.unavailable = 0;
     this.scanning = false;
+    this.restoring = true;
+    this.disconnected = 0;
+    this.root = 'Saved library';
+    this.archiveErrors = [];
     this.waiting = false;
     this.busy = false;
     this.picking = false;
@@ -18,7 +24,7 @@ export class CollectionBrowser {
     this.pending = new Map();
     this.renderedRows = '';
     this.elements = Object.fromEntries([
-      'choose-folder', 'folder-files', 'collection-status', 'collection-error',
+      'choose-folder', 'folder-files', 'zip-files', 'reconnect-folders', 'collection-status', 'collection-error',
       'collection-list', 'collection-previous', 'collection-next', 'collection-page',
       'collection-search', 'collection-sort', 'collection-order', 'collection-empty',
     ].map(id => [id, document.getElementById(id)]));
@@ -34,6 +40,12 @@ export class CollectionBrowser {
       const root = files[0].path.includes('/') ? files[0].path.split('/')[0] : 'Selected folder';
       this.start(root, { files });
     });
+    this.elements['zip-files'].addEventListener('change', event => {
+      const files = Array.from(event.target.files);
+      event.target.value = '';
+      for (const file of files) this.start(file.name, { files: [{ file, path: file.name }] });
+    });
+    this.elements['reconnect-folders'].addEventListener('click', () => this.reconnectFolders());
     this.elements['collection-search'].addEventListener('input', () => this.requestView(0));
     for (const id of ['collection-sort', 'collection-order']) {
       this.elements[id].addEventListener('change', () => this.requestView(0));
@@ -44,11 +56,13 @@ export class CollectionBrowser {
       const button = event.target.closest('button[data-entry]');
       if (!button || button.disabled) return;
       const entry = this.entries.find(entry => entry.id === Number(button.dataset.entry));
-      if (!entry) return;
+      if (!entry || entry.available === false) return;
       const worker = this.worker;
       void this.onSelect(entry.path, () => this.read(entry.id, worker));
     });
-    this.render();
+    this.initializeWorker();
+    this.worker.postMessage({ type: 'restore' });
+    this.requestView(0);
   }
 
   setBusy(busy) {
@@ -58,13 +72,16 @@ export class CollectionBrowser {
   }
 
   updateControls() {
-    this.elements['choose-folder'].disabled = this.busy || this.picking;
-    this.elements['folder-files'].disabled = this.busy || this.picking;
+    const sourceBusy = this.busy || this.picking || this.scanning || this.restoring || !this.worker;
+    for (const id of ['choose-folder', 'folder-files', 'zip-files', 'reconnect-folders']) {
+      this.elements[id].disabled = sourceBusy;
+    }
     this.elements['collection-previous'].disabled = this.waiting || this.page === 0;
     this.elements['collection-next'].disabled = this.waiting || (this.page + 1) * PAGE_SIZE >= this.matched;
     this.elements['collection-list'].setAttribute('aria-busy', String(this.waiting));
     for (const button of this.elements['collection-list'].querySelectorAll('button')) {
-      button.disabled = this.busy || this.waiting || !this.worker;
+      const entry = this.entries.find(entry => entry.id === Number(button.dataset.entry));
+      button.disabled = this.busy || this.waiting || !this.worker || entry?.available === false;
     }
   }
 
@@ -74,7 +91,7 @@ export class CollectionBrowser {
   }
 
   async chooseFolder() {
-    if (this.busy || this.picking) return;
+    if (this.busy || this.picking || this.scanning || this.restoring || !this.worker) return;
     this.picking = true;
     this.updateControls();
     try {
@@ -88,22 +105,40 @@ export class CollectionBrowser {
     }
   }
 
+  async reconnectFolders() {
+    if (this.busy || this.picking || this.scanning || this.restoring || !this.worker) return;
+    this.picking = true;
+    this.updateControls();
+    this.showError();
+    try {
+      const directories = await savedDirectories();
+      await Promise.all(directories.map(async directory => {
+        if (typeof directory.requestPermission === 'function') {
+          await directory.requestPermission({ mode: 'read' });
+        }
+      }));
+    } catch (error) {
+      this.showError(`Could not reconnect folder access: ${error.message}`);
+    } finally {
+      this.restoring = true;
+      this.worker?.postMessage({ type: 'reconnect' });
+      this.picking = false;
+      this.updateControls();
+    }
+  }
+
   start(root, source) {
-    this.worker?.terminate();
-    this.rejectReads(new Error('The collection was replaced. Select a track from the new folder.'));
-    this.entries = [];
-    this.total = 0;
-    this.matched = 0;
-    this.page = 0;
-    this.scanned = 0;
-    this.unavailable = 0;
+    if (!this.worker) return;
     this.archiveErrors = [];
     this.root = root;
     this.scanning = true;
     this.failed = false;
-    this.renderedRows = '';
-    this.elements['collection-list'].replaceChildren();
     this.showError();
+    this.worker.postMessage({ type: 'scan', root, ...source });
+    this.requestView(0);
+  }
+
+  initializeWorker() {
     const worker = new Worker(new URL('./collection-worker.js', import.meta.url), { type: 'module' });
     this.worker = worker;
     worker.onmessage = ({ data }) => {
@@ -118,11 +153,16 @@ export class CollectionBrowser {
         this.page = data.page;
         this.scanned = data.scanned;
         this.unavailable = data.unavailable;
+        this.root = data.root;
+        this.restoring = data.restoring;
+        this.disconnected = data.disconnected;
         this.scanning = data.scanning;
         this.failed = data.failed;
         this.scheduleRender();
       } else if (data.type === 'scan-error') {
-        this.showError(`Could not finish indexing the folder: ${data.error}`);
+        this.showError(`Could not finish indexing the source: ${data.error}`);
+      } else if (data.type === 'catalog-error') {
+        this.showError(`Could not restore or save the catalog: ${data.error}`);
       } else if (data.type === 'archive-error') {
         this.archiveErrors.push(`Could not index ZIP ${data.path}: ${data.error}`);
         this.showError(this.archiveErrors.join('\n'));
@@ -138,17 +178,16 @@ export class CollectionBrowser {
       if (worker !== this.worker) return;
       event.preventDefault();
       this.scanning = false;
+      this.restoring = false;
       this.waiting = false;
       this.failed = true;
-      const error = new Error(event.message || 'The collection worker stopped unexpectedly. Select the folder again.');
+      const error = new Error(event.message || 'The collection worker stopped unexpectedly. Reload the page to restore your catalog.');
       this.showError(error.message);
       this.rejectReads(error);
       worker.terminate();
       this.worker = null;
       this.scheduleRender();
     };
-    worker.postMessage({ type: 'scan', ...source });
-    this.requestView(0);
   }
 
   requestView(page) {
@@ -187,15 +226,18 @@ export class CollectionBrowser {
   }
 
   render() {
-    const status = !this.root ? 'No folder selected.'
-      : this.scanning ? `Indexing ${this.root}: ${this.scanned} files checked, ${this.total} unique tracks indexed…`
-      : this.failed ? `${this.root}: indexing incomplete; ${this.total} unique tracks available.`
-      : this.total ? `${this.root}: ${this.total} unique tracks indexed.`
-      : `${this.root}: no SNDH, SND, or YM files found.`;
-    const summary = this.unavailable ? `${status} Metadata unavailable for ${this.unavailable} file${this.unavailable === 1 ? '' : 's'}.` : status;
+    const status = this.restoring ? 'Restoring saved catalog…'
+      : this.scanning ? `Indexing ${this.root}: ${this.scanned} files checked, ${this.total} unique tracks indexed; saving catalog locally…`
+      : this.failed ? `${this.root}: indexing incomplete; ${this.total} unique tracks cataloged.`
+      : this.total ? `${this.root}: ${this.total} unique tracks cataloged locally.`
+      : 'Saved library is empty. Select a folder or ZIP to add music.';
+    const unavailable = this.disconnected
+      ? ` ${this.disconnected} track${this.disconnected === 1 ? '' : 's'} unavailable; reselect sources or reconnect folder access.` : '';
+    const metadata = this.unavailable ? ` Metadata unavailable for ${this.unavailable} file${this.unavailable === 1 ? '' : 's'}.` : '';
+    const summary = `${status}${unavailable}${metadata}`;
     const statusElement = this.elements['collection-status'];
     if (statusElement.textContent !== summary) statusElement.textContent = summary;
-    const signature = this.entries.map(entry => `${entry.id}:${entry.locations.length}`).join(',');
+    const signature = JSON.stringify(this.entries);
     if (signature !== this.renderedRows) {
       const fragment = document.createDocumentFragment();
       for (const entry of this.entries) {
@@ -203,6 +245,7 @@ export class CollectionBrowser {
         const button = document.createElement('button');
         button.type = 'button';
         button.dataset.entry = String(entry.id);
+        button.dataset.unavailable = String(entry.available === false);
         const title = document.createElement('span');
         title.className = 'collection-track-title';
         title.textContent = entry.title || 'Unknown title';
@@ -211,8 +254,12 @@ export class CollectionBrowser {
         credits.textContent = `Composer: ${entry.author || 'Unknown'} · Year: ${entry.year || 'Unknown'} · Subtunes: ${entry.subtuneCount ?? 'Unknown'}`;
         const path = document.createElement('span');
         path.className = 'collection-track-path';
-        path.textContent = entry.locations.map(location => location.archivePath
-          ? `ZIP: ${location.archivePath}\nFile: ${location.memberPath}` : location.path).join('\n');
+        path.textContent = entry.locations.map(location => {
+          const source = `${location.sourceName || this.root} — ${location.available === false ? 'Unavailable' : 'Available'}`;
+          return location.archivePath
+            ? `${source}\nZIP: ${location.archivePath}\nFile: ${location.memberPath}`
+            : `${source}\n${location.path}`;
+        }).join('\n');
         if (entry.locations.length > 1) {
           const count = document.createElement('span');
           count.className = 'collection-track-metadata';
@@ -220,6 +267,12 @@ export class CollectionBrowser {
           button.append(count);
         }
         button.append(title, credits, path);
+        if (entry.available === false) {
+          const warning = document.createElement('span');
+          warning.className = 'collection-track-warning';
+          warning.textContent = 'Unavailable — reselect its folder or ZIP, or reconnect folder access';
+          button.append(warning);
+        }
         if (entry.metadataError) {
           const warning = document.createElement('span');
           warning.className = 'collection-track-warning';

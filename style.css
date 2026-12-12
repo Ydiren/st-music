@@ -121,6 +121,7 @@ footer { color: var(--muted); font-size: .65rem; line-height: 1.7; text-align: c
 .collection-list button:not(:disabled):hover { background: #253034; }
 .collection-list button:focus-visible { outline-offset: -3px; }
 .collection-list button:disabled { opacity: .4; }
+.collection-list button[data-unavailable="true"]:disabled { opacity: 1; }
 .collection-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
 .collection-pagination .hint { margin: 0; }
 .collection-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
