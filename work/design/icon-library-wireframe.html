@@ -1,0 +1,115 @@
+<div id="st-icon-wireframe" aria-label="ST Music compact icon player wireframe">
+  <style>
+    #st-icon-wireframe { color-scheme:light dark; --paper:light-dark(#f7f8f6,#161c1e); --panel:light-dark(#ffffff,#20272a); --ink:light-dark(#242b29,#e5e9e5); --quiet:light-dark(#59645e,#aeb8b2); --line:light-dark(#cbd2cc,#46504b); --accent:light-dark(#345435,#c3dda9); --onaccent:light-dark(#ffffff,#202b1e); color:var(--ink); background:var(--paper); padding:24px; font:14px/1.5 system-ui,sans-serif; border:1px solid var(--line); border-radius:10px; }
+    #st-icon-wireframe * { box-sizing:border-box; }
+    #st-icon-wireframe h2,#st-icon-wireframe h3,#st-icon-wireframe p {margin:0;}
+    #st-icon-wireframe h2 {font-size:22px;font-weight:600;}
+    #st-icon-wireframe h3 {font-size:17px;font-weight:600;}
+    #st-icon-wireframe .quiet {color:var(--quiet);}
+    #st-icon-wireframe .row {display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+    #st-icon-wireframe .spread {justify-content:space-between;}
+    #st-icon-wireframe .player {background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:14px 0 20px;display:grid;gap:10px;}
+    #st-icon-wireframe .player-main {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+    #st-icon-wireframe .player-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    #st-icon-wireframe .inline-label {display:flex;align-items:center;gap:6px;}
+    #st-icon-wireframe .player-extra {margin:0;}
+    #st-icon-wireframe .player-extra summary {padding:0;font-size:12px;}
+    #st-icon-wireframe .player-extra[open] summary {margin-bottom:10px;}
+    #st-icon-wireframe .elapsed {font-variant-numeric:tabular-nums;color:var(--quiet);}
+    #st-icon-wireframe .player-title {min-width:0;overflow-wrap:anywhere;}
+    @media(pointer:coarse){#st-icon-wireframe button,#st-icon-wireframe select,#st-icon-wireframe summary{min-height:44px;}#st-icon-wireframe input{font-size:16px;}}
+    #st-icon-wireframe button,#st-icon-wireframe select,#st-icon-wireframe input {font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 11px;max-width:100%;}
+    #st-icon-wireframe button {cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;}
+    #st-icon-wireframe button svg {width:18px;height:18px;}
+    #st-icon-wireframe button:disabled {opacity:.45;cursor:default;}
+    #st-icon-wireframe .primary {background:var(--accent);color:var(--onaccent);border-color:var(--accent);}
+    #st-icon-wireframe .tools {display:flex;gap:12px;align-items:end;margin:16px 0;flex-wrap:wrap;}
+    #st-icon-wireframe label {display:grid;gap:4px;}
+    #st-icon-wireframe .search {flex:1 1 220px;}
+    #st-icon-wireframe details {margin:12px 0;}
+    #st-icon-wireframe summary {cursor:pointer;color:var(--quiet);padding:8px 0;}
+    #st-icon-wireframe .sources {border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:14px 0;display:grid;gap:14px;}
+    #st-icon-wireframe .source {display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+    #st-icon-wireframe .notice {padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:12px 0;}
+    #st-icon-wireframe .tracks {list-style:none;padding:0;margin:8px 0;}
+    #st-icon-wireframe .track {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);}
+    #st-icon-wireframe .meta {color:var(--quiet);font-size:12px;}
+    #st-icon-wireframe .empty {padding:28px 0;display:grid;gap:12px;justify-items:start;}
+    #st-icon-wireframe .footer {margin-top:18px;color:var(--quiet);font-size:12px;}
+    #st-icon-wireframe [hidden] {display:none!important;}
+    @media(max-width:480px) {#st-icon-wireframe{padding:16px;} #st-icon-wireframe .tools label{flex:1 1 100%;} #st-icon-wireframe .track{gap:8px;} }
+  </style>
+  <div class="row spread"><h2>ST Music.</h2><span class="quiet">Wireframe</span></div>
+  <section class="player" aria-label="Compact player">
+    <div class="player-main"><div class="player-title"><h3 id="st-title">Comic Bakery</h3><p class="meta" id="st-author">Mad Max · 1986</p></div><span class="meta" id="st-status" role="status">Stopped</span></div>
+    <div class="player-controls"><button class="primary" id="st-play" aria-label="Play" data-tooltip="Play"><i data-lucide="play" aria-hidden="true"></i></button><button id="st-pause" aria-label="Pause" data-tooltip="Pause" disabled><i data-lucide="pause" aria-hidden="true"></i></button><button id="st-stop" aria-label="Stop" data-tooltip="Stop" disabled><i data-lucide="square" aria-hidden="true"></i></button><span class="elapsed" aria-label="Elapsed time" id="st-time">0:00</span><label class="inline-label">Subtune<select id="st-subtune"><option>1 of 1</option></select></label></div>
+    <details class="player-extra"><summary>Volume &amp; track details</summary><div class="row"><label class="inline-label">Volume<input aria-label="Volume" type="range" value="70"></label><span class="meta" id="st-file-detail">Comic_Bakery.sndh · Default subtune: 1</span></div></details>
+  </section>
+  <section aria-label="Collection">
+    <div class="row spread"><h3>Your collection <span class="quiet" id="st-count">· 3 tracks</span></h3></div>
+    <details id="st-sources"><summary>Add music &amp; manage sources</summary>
+      <div class="sources">
+        <div class="row"><button data-demo="Choose a folder to add music">Add folder…</button><button data-demo="Choose ZIP archives to add music">Add ZIP…</button><button data-demo="Choose one file to load without adding it to your collection">Open one file…</button></div>
+        <p class="meta">Music stays on your device. Adding a source keeps your existing collection.</p>
+        <div id="st-source-list"><div class="source"><span>sndh_lf <span class="quiet">· Folder</span></span><span class="quiet" id="st-access">Connected</span></div><div class="source"><span>Favourites.zip <span class="quiet">· ZIP</span></span><button data-reconnect hidden>Reselect ZIP…</button><span class="quiet" id="st-zip-access">Connected</span></div></div>
+        <details><summary>More options</summary><div class="row"><button data-demo="Choose a folder using the browser’s compatible picker">Select folder another way…</button><button data-demo="Comic Bakery loaded; press Play to listen" id="st-demo">Try Comic Bakery</button></div></details>
+        <p class="meta" id="st-demo-message" role="status"></p>
+      </div>
+    </details>
+    <div id="st-notice" class="notice" hidden><div class="row spread"><span id="st-notice-text"></span><button id="st-reconnect" hidden>Reconnect sources</button></div></div>
+    <div id="st-browse">
+      <div class="tools"><label class="search">Search collection<input id="st-search" type="search" placeholder="Title, composer, year, or path"></label><label>Sort by<select id="st-sort"><option value="title">Title</option><option value="composer">Composer</option><option value="path">Source path</option><option value="year">Year</option><option value="subtunes">Subtune count</option></select></label><label>Order<select id="st-order"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label></div>
+      <p class="meta" id="st-result-count" aria-live="polite">3 tracks</p>
+      <ul class="tracks" id="st-tracks"></ul>
+      <p class="quiet" id="st-no-match" hidden>No matching tracks.</p>
+      <div class="row spread"><span class="meta">Page 1 of 1</span><div class="row"><button disabled>Previous</button><button disabled>Next</button></div></div>
+    </div>
+    <div class="empty" id="st-empty" hidden><h3>Your collection starts here</h3><p class="quiet">Add a folder or ZIP to browse and search your music.</p><button class="primary" id="st-empty-add">Add music…</button><button id="st-empty-open" data-demo="Choose one file to load without adding it to your collection">Open one file…</button></div>
+  </section>
+  <p class="footer">Select a track to load it, then press Play. No uploads. No autoplay.</p>
+  <script>
+  (()=>{
+    const root=document.getElementById('st-icon-wireframe');
+    const el=id=>root.querySelector('#st-'+id);
+    const tracks=[{title:'Comic Bakery',composer:'Mad Max',year:1986,subtunes:1,path:'sndh_lf / Mad_Max / Comic_Bakery.sndh'},{title:'Wings of Death',composer:'Mad Max',year:1990,subtunes:9,path:'sndh_lf / Mad_Max / Wings_Of_Death.sndh'},{title:'Demo tune',composer:'Unknown',year:1989,subtunes:3,path:'Favourites.zip / Demo.sndh'}];
+    const state={screen:'Ready'};
+    let current=tracks[0];
+    function save(){if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{wireframe:'Compact icon player with inline collection',screen:state.screen},privateContent:{sourcesOpen:el('sources').open}}).catch(()=>{});}
+    function iconButton(button,name,label){const icon=document.createElement('i');icon.dataset.lucide=name;icon.setAttribute('aria-hidden','true');button.replaceChildren(icon);button.setAttribute('aria-label',label);button.dataset.tooltip=label;}
+    function updateIcons(){root.querySelectorAll('.track button').forEach(button=>{const label=button.getAttribute('aria-label');iconButton(button,button.disabled?'file-x':'file-input',label);});if(globalThis.lucide)lucide.createIcons({attrs:{width:16,height:16}});}
+    function load(t){current=t;el('title').textContent=t.title;el('author').textContent=t.composer+' · '+t.year;el('status').textContent='Stopped';el('time').textContent='0:00';el('file-detail').textContent=t.path+' · Default subtune: 1';el('subtune').replaceChildren(...Array.from({length:t.subtunes},(_,i)=>{const o=document.createElement('option');o.textContent=(i+1)+' of '+t.subtunes+(i===0?' (default)':'');return o;}));el('play').disabled=false;el('pause').disabled=true;el('stop').disabled=true;}
+    function render(){
+      const empty=state.screen==='First use', unavailable=state.screen==='Sources unavailable', indexing=state.screen==='Indexing';
+      el('empty').hidden=!empty;el('browse').hidden=empty;el('source-list').hidden=empty;el('count').textContent=empty?'': '· 3 tracks';
+      el('notice').hidden=!(indexing||unavailable);el('notice-text').textContent=indexing?'Indexing sndh_lf… 128 files checked · You can keep browsing.':'1 track unavailable. Reconnect its source to listen.';el('reconnect').hidden=!unavailable;
+      el('access').textContent='Connected';el('zip-access').hidden=unavailable;root.querySelector('[data-reconnect]').hidden=!unavailable;
+      if(empty){el('title').textContent='Choose your first track';el('author').textContent='No track loaded';el('status').textContent='Ready when you are';el('play').disabled=true;el('pause').disabled=true;el('stop').disabled=true;el('subtune').disabled=true;}else{load(current);el('subtune').disabled=current.subtunes===1;}
+      const q=el('search').value.toLowerCase().trim().split(/\s+/).filter(Boolean), key=el('sort').value, direction=el('order').value==='asc'?1:-1;
+      const matches=tracks.filter(t=>q.every(w=>Object.values(t).join(' ').toLowerCase().includes(w))).sort((a,b)=>String(a[key]).localeCompare(String(b[key]),undefined,{numeric:true})*direction);
+      el('tracks').replaceChildren(...matches.map(t=>{const li=document.createElement('li');li.className='track';const info=document.createElement('div'),title=document.createElement('p'),meta=document.createElement('p'),button=document.createElement('button');title.textContent=t.title;meta.className='meta';meta.textContent=t.composer+' · '+t.year+' · '+t.subtunes+' subtune'+(t.subtunes===1?'':'s');info.append(title,meta);if(unavailable&&t===tracks[2]){const p=document.createElement('p');p.className='meta';p.textContent='Favourites.zip · Unavailable';info.append(p);}button.textContent=unavailable&&t===tracks[2]?'Unavailable':'Load';button.disabled=unavailable&&t===tracks[2];button.setAttribute('aria-label',button.textContent+' '+t.title);button.onclick=()=>{load(t);el('subtune').disabled=t.subtunes===1;};li.append(info,button);return li;}));
+      el('result-count').textContent=matches.length+' tracks'+(q.length?' matching your search':'');el('no-match').hidden=matches.length!==0;updateIcons();
+    }
+    const openSources=()=>{el('sources').open=true;save();};
+    el('empty-add').onclick=openSources;el('reconnect').onclick=openSources;
+    root.querySelector('[data-reconnect]').onclick=()=>{el('demo-message').textContent='Reselect Favourites.zip to restore access. Your catalog entries stay in place.';};
+    root.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{el('demo-message').textContent=b.dataset.demo+' (wireframe only)';if(b.id==='st-demo')load(tracks[0]);if(b.id==='st-empty-open')openSources();});
+    ['search','sort','order'].forEach(id=>el(id).addEventListener(id==='search'?'input':'change',render));
+    el('play').onclick=()=>{el('status').textContent='Playing · preview only';el('play').disabled=true;el('pause').disabled=false;el('stop').disabled=false;};
+    el('pause').onclick=()=>{el('status').textContent='Paused';el('play').disabled=false;el('pause').disabled=true;};
+    el('stop').onclick=()=>load(current);
+    el('sources').addEventListener('toggle',save);
+    const restored=window.openai?.widgetState;
+    if(restored?.modelContent?.screen)state.screen=restored.modelContent.screen;
+    if(restored?.privateContent?.sourcesOpen)el('sources').open=true;
+    window.addEventListener('openai:set_globals',event=>{const s=event.detail?.globals?.widgetState;if(s?.modelContent?.screen){state.screen=s.modelContent.screen;render();}if(s?.privateContent)el('sources').open=!!s.privateContent.sourcesOpen;});
+    const buttonIcons=[['#st-empty-add','plus','Add music'],['#st-empty-open','file-audio','Open one file'],['#st-reconnect','refresh-cw','Reconnect sources'],['[data-reconnect]','archive-restore','Reselect ZIP'],['#st-demo','music','Try Comic Bakery']];
+    const sourceButtons=root.querySelectorAll('.sources > .row button');
+    ['folder-plus','archive','file-audio'].forEach((icon,i)=>iconButton(sourceButtons[i],icon,sourceButtons[i].textContent.replace('…','')));
+    const fallback=root.querySelector('.sources details button');iconButton(fallback,'folder-open','Select folder another way');
+    buttonIcons.forEach(([selector,icon,label])=>iconButton(root.querySelector(selector),icon,label));
+    const pages=root.querySelectorAll('#st-browse > .row button');['chevron-left','chevron-right'].forEach((icon,i)=>iconButton(pages[i],icon,i?'Next page':'Previous page'));
+    render();
+    if(globalThis.Tweak){const tweak=new Tweak({container:root,onChange:()=>{render();save();}});tweak.addSelect(state,'screen',{label:'Collection state',options:['Ready','First use','Indexing','Sources unavailable']});}
+  })();
+  </script>
+</div>

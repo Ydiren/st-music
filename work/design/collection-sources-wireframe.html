@@ -1,0 +1,91 @@
+<div id="st-tabs-design" aria-label="Collection and Sources design">
+<style>
+#st-tabs-design {color-scheme:light dark;--paper:light-dark(#f7f8f6,#161c1e);--panel:light-dark(#fff,#20272a);--ink:light-dark(#242b29,#e5e9e5);--quiet:light-dark(#59645e,#aeb8b2);--line:light-dark(#cbd2cc,#46504b);--accent:light-dark(#345435,#c3dda9);--onaccent:light-dark(#fff,#202b1e);font:14px/1.5 system-ui,sans-serif;color:var(--ink);max-width:100%;margin:auto;}
+#st-tabs-design * {box-sizing:border-box;}
+#st-tabs-design .app {background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:20px;}
+#st-tabs-design h2,#st-tabs-design h3,#st-tabs-design p {margin:0;}
+#st-tabs-design h2 {font-size:22px;font-weight:600;} #st-tabs-design h3 {font-size:16px;font-weight:600;}
+#st-tabs-design .row {display:flex;align-items:center;gap:10px;flex-wrap:wrap;} #st-tabs-design .spread {justify-content:space-between;}
+#st-tabs-design .quiet {color:var(--quiet);} #st-tabs-design .small {font-size:12px;color:var(--quiet);}
+#st-tabs-design button,#st-tabs-design select,#st-tabs-design input {font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;max-width:100%;}
+#st-tabs-design button {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;min-height:40px;cursor:pointer;} #st-tabs-design button:disabled {opacity:.45;cursor:default;}
+#st-tabs-design button svg {width:18px;height:18px;} #st-tabs-design .primary {background:var(--accent);color:var(--onaccent);border-color:var(--accent);}
+#st-tabs-design .player {background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:12px;margin:14px 0;display:grid;gap:9px;}
+#st-tabs-design .player label {display:flex;align-items:center;gap:6px;} #st-tabs-design .player details {font-size:12px;} #st-tabs-design summary {cursor:pointer;padding:6px 0;color:var(--quiet);}
+#st-tabs-design .tabs {display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:18px;} #st-tabs-design .tabs button {padding:8px 16px;} #st-tabs-design .tabs [aria-selected="true"] {color:var(--onaccent);background:var(--accent);border-color:var(--accent);}
+#st-tabs-design .search {display:grid;gap:5px;margin:14px 0 8px;} #st-tabs-design .search input {width:100%;}
+#st-tabs-design .filters {display:flex;gap:12px;flex-wrap:wrap;padding:8px 0 12px;} #st-tabs-design .filters label {display:grid;gap:5px;flex:1 1 130px;}
+#st-tabs-design .notice {display:flex;justify-content:space-between;gap:12px;align-items:center;border-block:1px solid var(--line);padding:10px 0;margin:12px 0;flex-wrap:wrap;}
+#st-tabs-design ul {list-style:none;padding:0;margin:8px 0 14px;} #st-tabs-design li {padding:12px 0;border-bottom:1px solid var(--line);}
+#st-tabs-design .track {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;} #st-tabs-design .track p,#st-tabs-design .source-name {overflow-wrap:anywhere;}
+#st-tabs-design .source-top {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;}
+#st-tabs-design .source-info {padding:8px 0;display:grid;gap:4px;overflow-wrap:anywhere;}
+#st-tabs-design .empty {padding:24px 0;display:grid;gap:12px;justify-items:start;} #st-tabs-design footer {font-size:12px;color:var(--quiet);margin-top:16px;}
+#st-tabs-design [hidden] {display:none!important;}
+@media(max-width:450px) {#st-tabs-design .app {padding:14px;}}
+@media(pointer:coarse) {#st-tabs-design button,#st-tabs-design select,#st-tabs-design summary {min-height:44px;} #st-tabs-design input {font-size:16px;}}
+</style>
+<div class="app">
+  <header class="row spread"><h2>ST Music.</h2><button id="td-open" aria-label="Open one music file" data-tooltip="Open one file without adding it to the collection"><i data-lucide="file-audio" aria-hidden="true"></i></button></header>
+  <section class="player" aria-label="Compact player">
+    <div class="row spread"><div><h3 id="td-title">Comic Bakery</h3><p class="small" id="td-meta">Mad Max · 1986</p></div><span class="small" id="td-status" role="status">Stopped</span></div>
+    <div class="row"><button class="primary" id="td-play" aria-label="Play" data-tooltip="Play"><i data-lucide="play" aria-hidden="true"></i></button><button id="td-pause" aria-label="Pause" data-tooltip="Pause" disabled><i data-lucide="pause" aria-hidden="true"></i></button><button id="td-stop" aria-label="Stop" data-tooltip="Stop" disabled><i data-lucide="square" aria-hidden="true"></i></button><span class="quiet">0:00</span><label>Subtune<select id="td-subtune" disabled><option>1 of 1</option></select></label></div>
+    <details><summary>Volume &amp; track details</summary><div class="row"><label>Volume<input type="range" aria-label="Volume" value="70"></label><span id="td-file" class="small">Comic_Bakery.sndh</span></div></details>
+  </section>
+  <nav class="tabs" role="tablist" aria-label="Music workspace"><button id="td-collection-tab" role="tab" aria-selected="true" aria-controls="td-collection">Collection</button><button id="td-sources-tab" role="tab" aria-selected="false" aria-controls="td-sources">Sources <span id="td-source-alert" aria-label="1 source needs attention" hidden>· 1</span></button></nav>
+  <section id="td-collection" role="tabpanel" aria-labelledby="td-collection-tab">
+    <div class="row spread"><h3>Your collection</h3><span class="small" id="td-total">3 tracks</span></div>
+    <div id="td-collection-notice" class="notice" hidden><span id="td-notice-copy"></span><button id="td-review" aria-label="Review unavailable sources" data-tooltip="Review sources"><i data-lucide="arrow-right" aria-hidden="true"></i></button></div>
+    <div id="td-browse">
+      <label class="search">Search collection<input id="td-search" type="search" placeholder="Title, composer, year, or path"></label>
+      <details id="td-filters"><summary id="td-filter-summary">Sort &amp; filters</summary><div class="filters"><label>Sort by<select id="td-sort"><option value="title">Title</option><option value="composer">Composer</option><option value="year">Year</option><option value="subtunes">Subtune count</option><option value="path">Source path</option></select></label><label>Order<select id="td-order"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label><label>Source<select id="td-source-filter"><option value="all">All sources</option><option value="folder">sndh_lf</option><option value="zip">Favourites.zip</option></select></label></div></details>
+      <p id="td-matches" class="small" aria-live="polite">3 tracks</p><ul id="td-tracks"></ul><p id="td-no-matches" class="quiet" hidden>No matching tracks.</p>
+      <div class="row spread"><span class="small">Page 1 of 1</span><div class="row"><button aria-label="Previous page" data-tooltip="Previous page" disabled><i data-lucide="chevron-left" aria-hidden="true"></i></button><button aria-label="Next page" data-tooltip="Next page" disabled><i data-lucide="chevron-right" aria-hidden="true"></i></button></div></div>
+    </div>
+    <div class="empty" id="td-empty" hidden><h3>Your collection starts here</h3><p class="quiet">Add a folder or ZIP in Sources.</p><button class="primary" id="td-start" aria-label="Go to Sources to add music" data-tooltip="Add music in Sources"><i data-lucide="folder-plus" aria-hidden="true"></i></button><button id="td-demo" aria-label="Try Comic Bakery" data-tooltip="Try Comic Bakery"><i data-lucide="music" aria-hidden="true"></i></button></div>
+  </section>
+  <section id="td-sources" role="tabpanel" aria-labelledby="td-sources-tab" hidden>
+    <div class="row spread"><div><h3>Music sources</h3><p class="small">Folders and ZIPs that supply your collection.</p></div><div class="row"><button id="td-add-folder" class="primary" aria-label="Add folder" data-tooltip="Add folder"><i data-lucide="folder-plus" aria-hidden="true"></i></button><button id="td-add-zip" aria-label="Add ZIP" data-tooltip="Add ZIP"><i data-lucide="archive" aria-hidden="true"></i></button></div></div>
+    <ul id="td-source-list">
+      <li><div class="source-top"><div><h3 class="source-name">sndh_lf</h3><p class="small">Folder · 2 tracks</p><p id="td-folder-state">Connected</p></div></div><details><summary>Source details</summary><div class="source-info small"><span>sndh_lf /</span><span>Direct folder access · Available between visits while permission is granted.</span></div></details></li>
+      <li id="td-zip-row"><div class="source-top"><div><h3 class="source-name">Favourites.zip</h3><p class="small">ZIP · 2 tracks · 1 shared with sndh_lf</p><p id="td-zip-state">Connected for this visit</p></div><button id="td-reselect" aria-label="Reselect Favourites.zip" data-tooltip="Reselect ZIP" hidden><i data-lucide="archive-restore" aria-hidden="true"></i></button></div><details id="td-zip-details"><summary>Source details</summary><div class="source-info small"><span>Favourites.zip /</span><span>Reselect this ZIP after a reload. Saved metadata stays in your collection.</span></div></details></li>
+    </ul>
+    <p class="quiet" id="td-no-sources" hidden>No sources yet. Add a folder or ZIP above.</p>
+    <details><summary>Other options</summary><button id="td-compatible" aria-label="Add folder using compatible picker" data-tooltip="Select folder another way"><i data-lucide="folder-open" aria-hidden="true"></i></button></details>
+    <p class="small">Music stays on your device. Adding sources preserves the existing collection.</p>
+  </section>
+  <p class="small" id="td-feedback" role="status"></p>
+  <footer>Select a track to load it, then press Play. No uploads. No autoplay.</footer>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('st-tabs-design'), el=id=>root.querySelector('#td-'+id);
+const tracks=[{title:'Comic Bakery',composer:'Mad Max',year:1986,subtunes:1,path:'sndh_lf / Comic_Bakery.sndh',sources:['folder','zip']},{title:'Wings of Death',composer:'Mad Max',year:1990,subtunes:9,path:'sndh_lf / Wings_Of_Death.sndh',sources:['folder']},{title:'Demo tune',composer:'Unknown',year:1989,subtunes:3,path:'Favourites.zip / Demo.sndh',sources:['zip']}];
+const design={scenario:'Ready',narrow:false}; let tab='collection', loaded=tracks[0], playback='Stopped', reconnected=false;
+function icons(){if(globalThis.lucide)lucide.createIcons({attrs:{width:18,height:18}});}
+function save(){if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{design:'Collection and Sources tabs',scenario:design.scenario,narrow:design.narrow,tab},privateContent:{source:el('source-filter').value,search:el('search').value}}).catch(()=>{});}
+function switchTab(next){tab=next;for(const name of ['collection','sources']){el(name).hidden=name!==tab;el(name+'-tab').setAttribute('aria-selected',String(name===tab));}el('feedback').textContent='';}
+function player(){el('title').textContent=loaded?.title||'Choose a track';el('meta').textContent=loaded?loaded.composer+' · '+loaded.year:'No track loaded';el('file').textContent=loaded?.path||'Open a file or add music in Sources.';el('status').textContent=loaded?playback:'No track loaded';el('play').disabled=!loaded||playback==='Playing';el('pause').disabled=!loaded||playback!=='Playing';el('stop').disabled=!loaded||playback==='Stopped';el('subtune').disabled=!loaded||loaded.subtunes<2;}
+function load(t){loaded=t;playback='Stopped';el('subtune').replaceChildren(...Array.from({length:t.subtunes},(_,i)=>{const o=document.createElement('option');o.textContent=(i+1)+' of '+t.subtunes+(i===0?' (default)':'');return o;}));player();}
+function render(){
+root.style.width=design.narrow?'360px':'100%';const empty=design.scenario==='First use', indexing=design.scenario==='Indexing', missing=design.scenario==='After reload'&&!reconnected;
+el('empty').hidden=!empty;el('browse').hidden=empty;el('source-list').hidden=empty;el('no-sources').hidden=!empty;el('total').textContent=empty?'0 tracks':'3 tracks';el('source-alert').hidden=!missing;el('collection-notice').hidden=!(missing||indexing);el('notice-copy').textContent=missing?'1 track unavailable · Favourites.zip needs access':'Indexing sndh_lf… 128 files checked. Keep browsing.';el('review').hidden=!missing;el('folder-state').textContent=indexing?'Indexing…':'Connected';el('zip-state').textContent=missing?'Needs access':'Connected for this visit';el('reselect').hidden=!missing;
+const query=el('search').value.toLowerCase().trim().split(/\s+/).filter(Boolean), source=el('source-filter').value, sort=el('sort').value, order=el('order').value==='asc'?1:-1;
+const matches=tracks.filter(t=>(source==='all'||t.sources.includes(source))&&query.every(q=>Object.values(t).flat().join(' ').toLowerCase().includes(q))).sort((a,b)=>String(a[sort]).localeCompare(String(b[sort]),undefined,{numeric:true})*order);
+el('filter-summary').textContent='Sort & filters'+(source==='all'?'':' · '+el('source-filter').selectedOptions[0].textContent);
+el('matches').textContent=matches.length+' of 3 tracks';el('no-matches').hidden=matches.length!==0;
+el('tracks').replaceChildren(...matches.map(t=>{const li=document.createElement('li');li.className='track';const info=document.createElement('div'),title=document.createElement('p'),meta=document.createElement('p'),button=document.createElement('button'),icon=document.createElement('i');title.textContent=t.title;meta.className='small';meta.textContent=t.composer+' · '+t.year+' · '+t.subtunes+' subtune'+(t.subtunes===1?'':'s');info.append(title,meta);const unavailable=missing&&t.sources.every(s=>s==='zip');if(unavailable){const label=document.createElement('p');label.className='small';label.textContent='Unavailable · Favourites.zip';info.append(label);}button.setAttribute('aria-label',(unavailable?'Review source for ':'Load ')+t.title);button.dataset.tooltip=unavailable?'Review unavailable source':'Load track';icon.dataset.lucide=unavailable?'circle-alert':'file-input';icon.setAttribute('aria-hidden','true');button.append(icon);button.onclick=()=>{if(unavailable){switchTab('sources');el('zip-details').open=true;}else load(t);save();};li.append(info,button);return li;}));player();icons();}
+for(const name of ['collection','sources']){el(name+'-tab').onclick=()=>{switchTab(name);save();};el(name+'-tab').onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'collection':e.key==='End'?'sources':tab==='collection'?'sources':'collection';switchTab(next);el(next+'-tab').focus();save();}};}
+el('review').onclick=()=>{switchTab('sources');el('zip-details').open=true;save();};el('start').onclick=()=>{switchTab('sources');save();};
+el('play').onclick=()=>{playback='Playing';player();};el('pause').onclick=()=>{playback='Paused';player();};el('stop').onclick=()=>{playback='Stopped';player();};
+el('reselect').onclick=()=>{reconnected=true;render();el('feedback').textContent='Preview: Favourites.zip reconnected; its tracks are available again.';save();};
+for(const [id,message] of [['add-folder','Preview: choose a folder to add to your collection.'],['add-zip','Preview: choose ZIP files to add to your collection.'],['compatible','Preview: select a folder using the compatible picker.'],['open','Preview: choose one music file. This loads it without adding a source.']])el(id).onclick=()=>{el('feedback').textContent=message;};
+el('demo').onclick=()=>{load(tracks[0]);el('feedback').textContent='Comic Bakery loaded in the preview. Press Play to listen in the app.';};
+for(const id of ['search','sort','order','source-filter'])el(id).addEventListener(id==='search'?'input':'change',()=>{render();save();});
+function restore(s){if(!s)return;const m=s.modelContent,p=s.privateContent;if(m?.scenario&&['Ready','First use','Indexing','After reload'].includes(m.scenario))design.scenario=m.scenario;if(m?.narrow!==undefined)design.narrow=!!m.narrow;if(p?.source)el('source-filter').value=p.source;if(p?.search!==undefined)el('search').value=p.search;if(m?.tab)switchTab(m.tab==='sources'?'sources':'collection');}
+restore(window.openai?.widgetState);if(design.scenario==='First use')loaded=null;render();
+window.addEventListener('openai:set_globals',e=>{restore(e.detail?.globals?.widgetState);render();});
+if(globalThis.Tweak){const tweak=new Tweak({container:root,onChange:()=>{reconnected=false;loaded=design.scenario==='First use'?null:tracks[0];playback='Stopped';render();save();}});tweak.addSelect(design,'scenario',{label:'Visit state',options:['Ready','First use','Indexing','After reload']});tweak.addToggle(design,'narrow',{label:'Narrow screen'});}
+})();
+</script>
+</div>
