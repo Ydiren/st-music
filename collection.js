@@ -29,7 +29,7 @@ export class CollectionBrowser {
     this.renderedRows = '';
     this.elements = Object.fromEntries([
       'choose-folder', 'folder-files', 'zip-files', 'reconnect-folders', 'collection-status', 'collection-error',
-      'collection-list', 'collection-previous', 'collection-next', 'collection-page',
+      'collection-list', 'collection-results', 'collection-previous', 'collection-next', 'collection-page',
       'collection-search', 'collection-sort', 'collection-order', 'collection-empty',
       'collection-source', 'sources-list', 'sources-empty', 'collection-count',
       'collection-notice', 'collection-notice-text', 'sources-attention',
@@ -248,6 +248,7 @@ export class CollectionBrowser {
 
   requestView(page) {
     if (!this.worker) return;
+    this.elements['collection-results'].scrollTop = 0;
     this.waiting = true;
     this.worker.postMessage({
       type: 'query', revision: ++this.revision, page,
@@ -414,6 +415,7 @@ export class CollectionBrowser {
       ? `${start + 1}–${start + this.entries.length} of ${this.matched} matches (${this.total} unique tracks)`
       : `0 matches (${this.total} unique tracks)`;
     this.elements['collection-empty'].hidden = firstUse || this.entries.length > 0 || this.waiting || this.restoring;
+    this.elements['collection-results'].hidden = this.entries.length === 0;
     this.elements['collection-empty'].textContent = this.scanning
       ? 'No matches yet. Metadata indexing is still running.' : 'No matching music files.';
     this.updateControls();

@@ -18,7 +18,6 @@ const elements = {
   year: document.querySelector('#track-year'),
   elapsed: document.querySelector('#elapsed'),
   play: document.querySelector('#play'),
-  pause: document.querySelector('#pause'),
   stop: document.querySelector('#stop'),
   volume: document.querySelector('#volume'),
   volumeValue: document.querySelector('#volume-value'),
@@ -51,8 +50,11 @@ function render() {
   const unavailable = Boolean(state.busy) || !player;
   collection?.setBusy(unavailable);
   const ready = state.hasTrack && !unavailable;
-  elements.play.disabled = !ready || !['stopped', 'paused'].includes(state.status);
-  elements.pause.disabled = !ready || state.status !== 'playing';
+  const playing = state.status === 'playing';
+  const playAction = playing ? 'Pause' : 'Play';
+  if (elements.play.title !== playAction) iconButton(elements.play, playing ? 'pause' : 'play', playAction);
+  elements.play.disabled = !player || !state.hasTrack || state.status === 'error';
+  elements.play.setAttribute('aria-disabled', String(!ready || elements.play.disabled));
   elements.stop.disabled = !ready || !['playing', 'paused'].includes(state.status);
   elements.fileInput.disabled = unavailable;
   openFile.disabled = unavailable;
@@ -153,22 +155,24 @@ async function loadTrack(filename, readBuffer) {
   });
 }
 
-const transports = [
-  [elements.play, 'Starting…', 'playing', () => player.play()],
-  [elements.pause, 'Pausing…', 'paused', () => player.pause()],
-  [elements.stop, 'Stopping…', 'stopped', () => player.stop()],
-];
-
-for (const [button, label, status, operation] of transports) {
-  button.addEventListener('click', () => {
-    if (button.disabled) return;
-    void runOperation(label, async () => {
-      await operation();
-      state.status = status;
-      if (status === 'stopped') state.position = 0;
-    });
+elements.play.addEventListener('click', () => {
+  if (elements.play.disabled) return;
+  const playing = state.status === 'playing';
+  void runOperation(playing ? 'Pausing…' : 'Starting…', async () => {
+    if (playing) await player.pause();
+    else await player.play();
+    state.status = playing ? 'paused' : 'playing';
   });
-}
+});
+
+elements.stop.addEventListener('click', () => {
+  if (elements.stop.disabled) return;
+  void runOperation('Stopping…', async () => {
+    await player.stop();
+    state.status = 'stopped';
+    state.position = 0;
+  });
+});
 
 elements.subtune.addEventListener('change', () => {
   const subtune = Number(elements.subtune.value);

@@ -29,7 +29,7 @@ button,summary,input[type=range] {
   cursor: pointer;
 }
 
-button: disabled,input:disabled,select:disabled {
+button:disabled, button[aria-disabled="true"], input:disabled, select:disabled {
   opacity: .45;
   cursor: not-allowed;
 }
@@ -315,6 +315,70 @@ input[type=search],select {
   list-style: none;
   padding: 0;
   margin: .5rem 0 1rem;
+}
+
+.player:has(.collection-list > li):has(#collection-panel:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: min-content;
+  padding-block: .75rem;
+}
+
+.player:has(.collection-list > li):has(#collection-panel:not([hidden])) .page-header {
+  margin-bottom: .5rem;
+}
+
+.player:has(.collection-list > li):has(#collection-panel:not([hidden])) .workspace-tabs {
+  padding-block: .5rem;
+  margin-bottom: .5rem;
+}
+
+.player:has(.collection-list > li):has(#collection-panel:not([hidden])) .track-panel {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.player:has(.collection-list > li):has(#collection-panel:not([hidden])) footer {
+  display: none;
+}
+
+#collection-panel, #collection-browse {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#collection-status:empty {
+  display: none;
+}
+
+#collection-notice {
+  margin-block: .25rem;
+  padding-block: .25rem;
+}
+
+.player > :not(#collection-panel),
+#collection-panel > :not(#collection-browse),
+#collection-browse > :not(.collection-results) {
+  flex-shrink: 0;
+}
+
+.collection-results {
+  flex: 1 1 auto;
+  contain: size;
+  min-height: 8rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-inline: .4rem;
+  margin-block: .5rem;
+  border-block: 1px solid var(--border);
+}
+
+.collection-results .collection-list {
+  margin: 0;
 }
 
 .collection-list>li,.sources-list>li {

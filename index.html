@@ -11,7 +11,7 @@
   <section class="track-panel" aria-label="Player">
     <div class="panel-heading"><div><h2 id="track-title" class="track-title">Your next listen</h2><p class="track-credits"><span id="track-author">—</span> · <span id="track-year">—</span></p></div><p id="status" class="status" role="status">No track loaded</p></div>
     <div class="transport-row">
-      <div class="transport" role="group" aria-label="Playback controls"><button id="play" class="primary" data-icon="play" aria-label="Play" disabled>Play</button><button id="pause" data-icon="pause" aria-label="Pause" disabled>Pause</button><button id="stop" data-icon="stop" aria-label="Stop" disabled>Stop</button></div>
+      <div class="transport" role="group" aria-label="Playback controls"><button id="play" class="primary" data-icon="play" aria-label="Play" disabled>Play</button><button id="stop" data-icon="stop" aria-label="Stop" disabled>Stop</button></div>
       <output id="elapsed" aria-label="Elapsed time">0:00</output>
       <label class="subtune-control">Subtune <select id="subtune" aria-describedby="subtune-hint" disabled></select></label>
     </div>
@@ -27,7 +27,10 @@
     <div id="collection-browse">
       <label class="collection-search" for="collection-search">Search collection</label><input id="collection-search" type="search" placeholder="Title, composer, year, or path">
       <details><summary id="collection-filter-summary">Sort &amp; filters</summary><div class="collection-tools"><label>Sort by<select id="collection-sort"><option value="path">Source path</option><option value="title">Title</option><option value="author">Composer</option><option value="year">Year</option><option value="subtuneCount">Subtune count</option></select></label><label>Order<select id="collection-order"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label><label>Source<select id="collection-source"><option value="">All sources</option></select></label></div><p class="hint">All search words must match. Unknown sort values stay last.</p></details>
-      <ul id="collection-list" class="collection-list" aria-label="Music tracks"></ul><p id="collection-empty" class="hint" hidden>No matching tracks.</p>
+      <div id="collection-results" class="collection-results" role="region" aria-label="Track results" tabindex="0">
+        <ul id="collection-list" class="collection-list" aria-label="Music tracks"></ul>
+      </div>
+      <p id="collection-empty" class="hint" hidden>No matching tracks.</p>
       <nav class="collection-pagination" aria-label="Collection pages"><button id="collection-previous" data-icon="previous" aria-label="Previous page" disabled>Previous</button><span id="collection-page" class="hint">0 tracks</span><button id="collection-next" data-icon="next" aria-label="Next page" disabled>Next</button></nav>
     </div>
     <div id="collection-first-use" class="empty-state" hidden><h3>Your collection starts here</h3><p>Add a folder or ZIP in Sources to browse your music.</p><div class="action-row"><button id="add-first-source" data-icon="folder" aria-label="Go to Sources to add music">Add music</button><button id="try-reference" data-icon="music" aria-label="Try Comic Bakery">Try Comic Bakery</button></div><p class="hint">Or open one file using the file button above. Playback starts only when you press Play.</p></div>
