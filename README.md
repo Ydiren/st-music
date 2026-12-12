@@ -15,8 +15,10 @@ npm run build
 npm start
 ```
 
-Open http://127.0.0.1:5173. Click **Load Comic Bakery**, then **Play**.
-Alternatively, select a local SNDH, SND, or YM file. Pause preserves the emulated
+Open http://127.0.0.1:5173. Use the music-note button in the empty collection
+to try **Comic Bakery**, then press **Play**. It is also available under
+**Sources → Other options**.
+Alternatively, use the file icon in the header to open a local SNDH, SND, or YM file. Pause preserves the emulated
 position; Stop resets the selected subtune. Volume changes affect output gain,
 not the emulated chip registers. Playback never starts automatically.
 
@@ -44,18 +46,39 @@ If an older Node installation shadows Homebrew's, use
 
 ## Browse a collection
 
-In **Your collection**, use **Choose folder** for direct read-only directory
-access when the browser provides it. Alternatively use **Select a folder
-(compatible mode)**, which uses the browser's directory file input and is also
-available when direct folder access is unsupported. **Select ZIP files** adds
+The compact player stays above **Collection** and **Sources** tabs. Collection
+opens by default. Switching tabs preserves the loaded track, playback, search,
+filters, sorting, and current page. Arrow keys, Home, and End switch tabs;
+Tab moves into the selected workspace. Icon buttons have accessible names and
+hover tooltips, with visible keyboard focus. Volume and file details expand
+under **Volume & track details**.
+
+Search and tracks are the main Collection workspace. **Sort & filters** contains
+sorting, order, and an optional **Source** filter (default: All sources). The
+source filter combines with search; a track present in several sources matches
+any of them and appears once. The collapsed summary names the active source.
+Per-track source locations and metadata warnings expand on demand.
+
+**Sources** lists folders and ZIPs, their track/shared counts, access state, and
+source details. Add-folder and add-ZIP icons add sources. An unavailable-track
+or collection-notice action opens Sources with the relevant source highlighted.
+Reconnect a saved direct folder, or reselect a ZIP/compatible folder using its
+row action. A direct folder can also be reselected if files have moved or
+changed. The source attention count can remain visible even when every track
+has another available location. No source is removed by these actions.
+
+In **Sources**, use **Add folder** for direct read-only directory
+access when the browser provides it. Alternatively use
+**Other options → Select folder another way…**, which uses the browser's directory
+file input and is also available when direct folder access is unsupported. **Add ZIP files** adds
 archives directly. Selecting another source adds to or reconnects the existing
 library; it does not replace the catalog.
 
 The scanner discovers `.sndh`, `.snd`, and `.ym` files in subfolders and inside
 `.zip` archives, ignoring extension case. SHA-256 of the complete file bytes
 identifies duplicates across folders and archives: one library entry retains
-every source location, shown directly in its result. Different bytes stay
-separate even when title, composer, and other metadata match. Each result shows
+every source location, available in its result’s source details. Different bytes
+stay separate even when title, composer, and other metadata match. Each result shows
 embedded title, composer, year, and subtune count. Archived locations show both
 archive and full member paths. Missing metadata is shown as Unknown; unreadable
 tracks remain listed with a warning and are not merged without a content hash.
@@ -67,7 +90,7 @@ in either direction. Counts and pagination refer to unique tracks, not locations
 Numeric portions sort naturally, missing values stay last in both directions,
 and ties use source path. Changing search or sort returns to the first page.
 Results update while indexing continues, with at most 100 matches per page.
-Select a result to load it into the existing transport, then press Play.
+Use a result’s load icon to load it into the existing transport, then press Play.
 Browsing, searching, sorting, and indexing do not stop current playback;
 explicitly loading a different track does.
 
@@ -94,7 +117,8 @@ saved too, without copying the music. Reload restores the catalog and checks
 saved handles without opening a permission prompt. A track is available only
 when at least one current source can be read and matches its indexed bytes.
 Missing, changed, or unpermitted sources remain visible as unavailable, with
-playback disabled when no source is accessible.
+track loading unavailable when no source is accessible. Its review-source
+action remains usable.
 
 Use **Reconnect saved folders** to request read access to saved handles and
 recheck files. If handles are unsupported or access cannot be restored, reselect
@@ -128,7 +152,10 @@ engine memory capacity.
   Its render path reuses the engine's output buffer and does not allocate sample
   arrays per block. Fixed 64 MiB WebAssembly memory avoids growth during rendering.
 - `player.js`: transport commands, position reporting, and smoothed output gain.
-- `app.js`, `index.html`, `style.css`: local loading, credits, and transport UI.
+- `app.js`, `index.html`, `style.css`: compact player, local loading, and workspace UI.
+- `workspace.js`: accessible Collection/Sources tab switching without changing player or query state.
+- `icons.js`: local SVG icons and accessible button labels.
+- `collection-model.js`: legacy source-kind inference, source counts/availability, and source membership filtering.
 - `collection.js`: folder selection, search/sort controls, paginated metadata
   results, inspectable source locations, and handoff to the transport. Stable
   entry IDs survive sorting and reload; query revisions reject stale responses.
@@ -231,7 +258,7 @@ were visually checked. Handles came from temporary origin-private storage and
 FileLists were supplied programmatically; native chooser/permission prompts and
 Firefox/Safari remain manual verification items.
 
-Run `npm test` for the ZIP regression suite (Emscripten is not needed for these
+Run `npm test` for the source/workspace and ZIP regression suites (Emscripten is not needed for these
 tests). Independent fixtures cover stored/deflated members, Unicode names,
 reading after enumeration closes, CRC corruption, output-capacity boundaries,
 forged sizes, and truncated archives.
@@ -239,3 +266,15 @@ forged sizes, and truncated archives.
 AtariAudio is pinned to `5fd4b46b1a2a8fa776f8f0f68f648ef70c03ef10` (1.30).
 See `THIRD_PARTY_NOTICES.txt` for engine licenses and credits. Music rights are
 separate from software licenses.
+
+Collection/Sources UX checks exercised ZIP and compatible-folder imports,
+shared-content deduplication and source filtering, tab-state retention and
+keyboard arrow/Home/End navigation, reload without autoplay, contextual ZIP
+reselection, partial source availability, local single-file loading, reference
+loading, and playback/subtune controls across tabs. Desktop and 320/390 px
+layouts were inspected; measured page widths did not overflow. These browser
+checks used supplied file-chooser fixtures, not native OS permission dialogs.
+Source model/worker regressions cover legacy catalogs, source/search/sort
+composition, unique-track pagination, per-source counts, and targeted directory
+reconnection with permitted/denied mock handles. Native saved-directory
+permission dialogs and Firefox/Safari remain manual verification items.

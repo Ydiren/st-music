@@ -1,112 +1,45 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#111619">
-    <title>ST Music</title>
-    <link rel="stylesheet" href="./style.css">
-    <script type="module" src="./app.js"></script>
-  </head>
-  <body>
-    <main class="player" aria-labelledby="page-title">
-      <header class="page-header">
-        <p class="eyebrow">Atari ST / Music player</p>
-        <h1 id="page-title">ST Music<span class="title-dot" aria-hidden="true">.</span></h1>
-        <p class="intro">A small player for a distinctive sound.</p>
-      </header>
-
-      <section class="track-panel" aria-labelledby="track-heading">
-        <div class="panel-heading">
-          <h2 id="track-heading">Now loaded</h2>
-          <p id="status" class="status" role="status" aria-live="polite">No track loaded</p>
-        </div>
-        <h3 id="track-title" class="track-title">Your next listen</h3>
-        <p id="track-file" class="track-file">Choose a local file or try the reference track.</p>
-        <dl class="metadata">
-          <div><dt>Author</dt><dd id="track-author">—</dd></div>
-          <div><dt>Year</dt><dd id="track-year">—</dd></div>
-        </dl>
-
-        <div class="subtune-control">
-          <label for="subtune">Subtune</label>
-          <select id="subtune" aria-describedby="subtune-hint" disabled></select>
-          <p id="subtune-hint" class="hint">Switching restarts the chosen subtune. Stop keeps your selection.</p>
-        </div>
-
-        <div class="transport-row">
-          <div class="transport" role="group" aria-label="Playback controls">
-            <button id="play" class="button primary" type="button" disabled>Play</button>
-            <button id="pause" class="button" type="button" disabled>Pause</button>
-            <button id="stop" class="button" type="button" disabled>Stop</button>
-          </div>
-          <div class="elapsed"><span>Elapsed</span><output id="elapsed" aria-label="Elapsed time" aria-live="off">0:00</output></div>
-        </div>
-
-        <div class="volume-control">
-          <label for="volume">Volume</label>
-          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.7" aria-describedby="volume-value">
-          <output id="volume-value" for="volume">70%</output>
-        </div>
-      </section>
-
-      <section class="source-panel" aria-labelledby="collection-heading">
-        <h2 id="collection-heading">Your collection</h2>
-        <p class="source-description">Browse loose music and ZIP archives in local folders, or select ZIP files directly. Select a track to load it, then press Play.</p>
-        <button id="choose-folder" class="button" type="button" hidden>Choose folder</button>
-        <label class="file-label folder-label" for="folder-files">Select a folder (compatible mode)</label>
-        <input id="folder-files" class="file-input" type="file" webkitdirectory multiple aria-describedby="collection-hint">
-        <label class="file-label" for="zip-files">Select ZIP files</label>
-        <input id="zip-files" class="file-input" type="file" accept=".zip" multiple aria-describedby="collection-hint">
-        <button id="reconnect-folders" class="button" type="button">Reconnect saved folders</button>
-        <p id="collection-hint" class="hint">Metadata and source paths are saved locally between visits, never audio. Nothing is uploaded. Folder access varies by browser; reconnect saved folders to grant access, or reselect folders and ZIPs to make saved tracks available.</p>
-        <div class="collection-tools">
-          <label class="collection-search">Search
-            <input id="collection-search" type="search" placeholder="Title, composer, year, or path" aria-describedby="collection-search-hint">
-          </label>
-          <label>Sort by
-            <select id="collection-sort">
-              <option value="path">Source path</option>
-              <option value="title">Title</option>
-              <option value="author">Composer</option>
-              <option value="year">Year</option>
-              <option value="subtuneCount">Subtune count</option>
-            </select>
-          </label>
-          <label>Order
-            <select id="collection-order">
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
-            </select>
-          </label>
-        </div>
-        <p id="collection-search-hint" class="hint">Search is case-insensitive; all words must match. Unknown sort values stay last.</p>
-        <p id="collection-status" class="collection-status" role="status">Restoring saved catalog…</p>
-        <p id="collection-error" class="error" role="alert" hidden></p>
-        <ul id="collection-list" class="collection-list" aria-label="Music files"></ul>
-        <p id="collection-empty" class="hint" hidden>No matching music files.</p>
-        <nav class="collection-pagination" aria-label="Collection pages">
-          <button id="collection-previous" class="button" type="button" disabled>Previous page</button>
-          <span id="collection-page" class="hint">0 files</span>
-          <button id="collection-next" class="button" type="button" disabled>Next page</button>
-        </nav>
-      </section>
-
-      <section class="source-panel" aria-labelledby="source-heading">
-        <h2 id="source-heading">Choose your music</h2>
-        <p class="source-description">Open a local SNDH, SND, or YM file. Files you select stay in your browser.</p>
-        <label class="file-label" for="music-file">Local music file</label>
-        <input id="music-file" class="file-input" type="file" accept=".sndh,.snd,.ym" aria-describedby="file-hint">
-        <p id="file-hint" class="hint">Playback starts only when you press Play.</p>
-        <div class="reference-row">
-          <button id="load-reference" class="button" type="button">Load Comic Bakery</button>
-          <span class="reference-note">Reference track / Mad Max</span>
-        </div>
-      </section>
-
-      <p id="error" class="error" role="alert" hidden></p>
-      <footer>Built for listening. No uploads. No autoplay.</footer>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"><meta name="theme-color" content="#111619">
+  <title>ST Music</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+<main class="player" aria-labelledby="page-title">
+  <header class="page-header"><h1 id="page-title">ST Music<span class="title-dot">.</span></h1><button id="open-file" data-icon="file" aria-label="Open one music file">Open file</button><input id="music-file" type="file" accept=".sndh,.snd,.ym" hidden></header>
+  <section class="track-panel" aria-label="Player">
+    <div class="panel-heading"><div><h2 id="track-title" class="track-title">Your next listen</h2><p class="track-credits"><span id="track-author">—</span> · <span id="track-year">—</span></p></div><p id="status" class="status" role="status">No track loaded</p></div>
+    <div class="transport-row">
+      <div class="transport" role="group" aria-label="Playback controls"><button id="play" class="primary" data-icon="play" aria-label="Play" disabled>Play</button><button id="pause" data-icon="pause" aria-label="Pause" disabled>Pause</button><button id="stop" data-icon="stop" aria-label="Stop" disabled>Stop</button></div>
+      <output id="elapsed" aria-label="Elapsed time">0:00</output>
+      <label class="subtune-control">Subtune <select id="subtune" aria-describedby="subtune-hint" disabled></select></label>
+    </div>
+    <details class="player-details"><summary>Volume &amp; track details</summary><div class="volume-control"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.7" aria-describedby="volume-value"><output id="volume-value" for="volume">70%</output></div><p id="track-file" class="hint">Open a file or choose a track from your collection.</p><p id="subtune-hint" class="hint">Switching restarts the chosen subtune. Stop keeps your selection.</p></details>
+  </section>
+  <p id="error" class="error" role="alert" hidden></p>
+  <p id="collection-error" class="error" role="alert" hidden></p>
+  <nav class="workspace-tabs" role="tablist" aria-label="Music workspace"><button id="collection-tab" role="tab" data-workspace="collection" aria-controls="collection-panel" aria-selected="true">Collection</button><button id="sources-tab" role="tab" data-workspace="sources" aria-controls="sources-panel" aria-selected="false" tabindex="-1">Sources <span id="sources-attention" hidden></span></button></nav>
+  <section id="collection-panel" role="tabpanel" aria-labelledby="collection-tab">
+    <div class="panel-heading"><h2>Your collection</h2><span id="collection-count" class="hint"></span></div>
+    <p id="collection-status" class="collection-status" role="status"></p>
+    <div id="collection-notice" class="notice" hidden><span id="collection-notice-text"></span><button id="review-sources" data-icon="next" aria-label="Review unavailable sources">Review sources</button></div>
+    <div id="collection-browse">
+      <label class="collection-search" for="collection-search">Search collection</label><input id="collection-search" type="search" placeholder="Title, composer, year, or path">
+      <details><summary id="collection-filter-summary">Sort &amp; filters</summary><div class="collection-tools"><label>Sort by<select id="collection-sort"><option value="path">Source path</option><option value="title">Title</option><option value="author">Composer</option><option value="year">Year</option><option value="subtuneCount">Subtune count</option></select></label><label>Order<select id="collection-order"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label><label>Source<select id="collection-source"><option value="">All sources</option></select></label></div><p class="hint">All search words must match. Unknown sort values stay last.</p></details>
+      <ul id="collection-list" class="collection-list" aria-label="Music tracks"></ul><p id="collection-empty" class="hint" hidden>No matching tracks.</p>
+      <nav class="collection-pagination" aria-label="Collection pages"><button id="collection-previous" data-icon="previous" aria-label="Previous page" disabled>Previous</button><span id="collection-page" class="hint">0 tracks</span><button id="collection-next" data-icon="next" aria-label="Next page" disabled>Next</button></nav>
+    </div>
+    <div id="collection-first-use" class="empty-state" hidden><h3>Your collection starts here</h3><p>Add a folder or ZIP in Sources to browse your music.</p><div class="action-row"><button id="add-first-source" data-icon="folder" aria-label="Go to Sources to add music">Add music</button><button id="try-reference" data-icon="music" aria-label="Try Comic Bakery">Try Comic Bakery</button></div><p class="hint">Or open one file using the file button above. Playback starts only when you press Play.</p></div>
+  </section>
+  <section id="sources-panel" role="tabpanel" aria-labelledby="sources-tab" hidden>
+    <div class="panel-heading"><div><h2>Music sources</h2><p class="hint">Folders and ZIPs that supply your collection.</p></div><div class="action-row"><button id="choose-folder" data-icon="folder" aria-label="Add folder">Add folder</button><button id="choose-zip" data-icon="zip" aria-label="Add ZIP files">Add ZIP</button></div></div>
+    <input id="folder-files" type="file" webkitdirectory multiple hidden><input id="zip-files" type="file" accept=".zip" multiple hidden>
+    <ul id="sources-list" class="sources-list" aria-label="Music sources"></ul><p id="sources-empty" class="hint">No sources yet. Add a folder or ZIP above.</p>
+    <details><summary>Other options</summary><button id="load-reference" data-icon="music" aria-label="Load Comic Bakery reference track">Try Comic Bakery</button><button id="compatible-folder" class="button">Select folder another way…</button><button id="reconnect-folders" data-icon="reconnect" aria-label="Reconnect all saved folders">Reconnect saved folders</button><p class="hint">Compatible folders and selected ZIPs must be reselected after reload. Direct folders can reconnect saved read access.</p></details>
+    <p class="hint">Metadata and source paths are saved locally, never audio. Nothing is uploaded. Adding a source preserves your collection.</p>
+  </section>
+  <footer>Built for listening. No uploads. No autoplay.</footer>
+</main>
+</body>
 </html>

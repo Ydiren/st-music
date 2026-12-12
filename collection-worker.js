@@ -1,6 +1,7 @@
 import createAtariAudio from './generated/atari-audio.js';
 import { archiveEntries, readArchiveEntry } from './zip-archive.js';
 import { loadCatalog, saveCatalog } from './catalog-store.js';
+import { sourceKind, sourceSummaries, matchesSource } from './collection-model.js';
 
 const PAGE_SIZE = 100;
 const entries = [];
@@ -14,6 +15,7 @@ let engine;
 let nextId = 0;
 let scanned = 0;
 let scanning = false;
+let activeSourceId;
 let restoring = false;
 let failed = false;
 let rootName = 'Saved library';
@@ -30,10 +32,10 @@ function indexSearch(entry) {
 }
 
 function matchesAndSorts() {
-  const key = JSON.stringify([query.text, query.sort, query.direction, entries.length]);
+  const key = JSON.stringify([query.text, query.sort, query.direction, query.sourceId, entries.length]);
   if (cachedView?.key === key) return cachedView.entries;
   const terms = query.text.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = entries.filter(entry => terms.every(term => entry.search.includes(term)));
+  const matches = entries.filter(entry => matchesSource(entry, query.sourceId) && terms.every(term => entry.search.includes(term)));
   const field = query.sort;
   const direction = query.direction === 'desc' ? -1 : 1;
   matches.sort((a, b) => {
@@ -55,6 +57,7 @@ function publish() {
   const start = page * PAGE_SIZE;
   self.postMessage({
     type: 'view', revision: query.revision, page, root: rootName, restoring,
+    sources: sourceSummaries(roots, entries, activeSourceId),
     total: entries.length, matched: matches.length, scanned, scanning, failed,
     unavailable: entries.filter(entry => entry.metadataError).length,
     disconnected: entries.filter(entry => !entry.locations.some(location => location.available)).length,
@@ -131,6 +134,7 @@ async function discover(root, path, source, provenance = {}) {
         memberIndex++;
       }
     } catch (error) {
+      root.error = `Could not read ZIP ${path}: ${error.message}`;
       self.postMessage({ type: 'archive-error', path, error: error.message });
     }
   }
@@ -193,7 +197,7 @@ async function persist() {
   }
   try {
     // Explicit whitelist: never structured-clone a runtime File/Blob or bytes.
-    await saveCatalog({ nextId, roots: roots.map(({ id, name, directory }) => ({ id, name, directory })),
+    await saveCatalog({ nextId, roots: roots.map(root => ({ id: root.id, name: root.name, directory: root.directory, kind: sourceKind(root, entries) })),
       entries: entries.map(({ search, ...entry }) => ({ ...entry,
         locations: entry.locations.map(({ available, ...location }) => location),
       })),
@@ -210,7 +214,7 @@ async function fileAt(directory, path) {
   return directory.getFileHandle(name);
 }
 
-async function reconnect() {
+async function reconnect(sourceId) {
   restoring = true;
   rootName = 'Saved library';
   for (const entry of entries) for (const location of entry.locations) {
@@ -222,9 +226,12 @@ async function reconnect() {
     if (!roots.some(root => root.directory)) return;
     await initializeEngine();
     for (const root of roots) {
-      if (!root.directory) continue;
+      if (!root.directory || (sourceId && root.id !== sourceId)) continue;
+      root.error = '';
       let permitted = false;
       try { permitted = await root.directory.queryPermission({ mode: 'read' }) === 'granted'; } catch { /* Unsupported handles require reselection. */ }
+      root.permission = permitted ? 'granted' : 'prompt';
+      root.connected = permitted;
       for (const entry of entries) for (const location of entry.locations) {
         if (location.sourceId !== root.id) continue;
         const current = sources.get(location);
@@ -271,6 +278,7 @@ async function restore() {
         if (entry.identity) identities.set(entry.identity, entry);
         indexSearch(entry);
       }
+      for (const root of roots) root.kind = sourceKind(root, entries);
     }
     await reconnect();
   } catch (error) {
@@ -282,17 +290,29 @@ async function restore() {
 }
 
 async function findRoot(data) {
+  if (data.sourceId) {
+    const retained = roots.find(root => root.id === data.sourceId);
+    if (retained) {
+      if (data.directory) {
+        retained.directory = data.directory;
+        retained.kind = 'directory';
+      }
+      return retained;
+    }
+  }
   if (data.directory) {
     for (const root of roots) {
       if (root.directory && await root.directory.isSameEntry(data.directory)) return root;
     }
   }
-  let root = roots.find(root => root.name === data.root && (!root.directory || !data.directory));
+  let root = roots.find(root => root.name === data.root && (!root.directory || !data.directory)
+    && (data.kind === 'zip' ? sourceKind(root, entries) === 'zip' : sourceKind(root, entries) !== 'zip'));
   if (!root) {
-    root = { id: crypto.randomUUID(), name: data.root };
+    root = { id: crypto.randomUUID(), name: data.root, kind: data.kind };
     roots.push(root);
   }
   if (data.directory) root.directory = data.directory;
+  root.kind = root.directory ? 'directory' : data.kind || sourceKind(root, entries);
   return root;
 }
 
@@ -303,8 +323,12 @@ async function scan(data) {
   rootName = data.root;
   publish();
   try {
-    await initializeEngine();
     const root = await findRoot(data);
+    activeSourceId = root.id;
+    root.error = '';
+    root.connected = true;
+    publish();
+    await initializeEngine();
     for (const entry of entries) for (const location of entry.locations) {
       if (location.sourceId === root.id) {
         location.available = false;
@@ -318,10 +342,13 @@ async function scan(data) {
     }
   } catch (error) {
     failed = true;
+    const active = roots.find(root => root.id === activeSourceId);
+    if (active) active.error = error.message;
     self.postMessage({ type: 'scan-error', error: error.message });
   } finally {
     await persist();
     scanning = false;
+    activeSourceId = undefined;
     publish();
   }
 }
@@ -357,12 +384,12 @@ async function read(data) {
 
 self.onmessage = ({ data }) => {
   if (data.type === 'query') {
-    query = { revision: data.revision, text: data.text, sort: data.sort, direction: data.direction, page: data.page };
+    query = { revision: data.revision, text: data.text, sort: data.sort, direction: data.direction, page: data.page, sourceId: data.sourceId };
     publish();
   } else if (data.type === 'read') {
     void read(data);
   } else if (['restore', 'scan', 'reconnect'].includes(data.type)) {
-    operations = operations.then(() => data.type === 'restore' ? restore() : data.type === 'scan' ? scan(data) : reconnect())
+    operations = operations.then(() => data.type === 'restore' ? restore() : data.type === 'scan' ? scan(data) : reconnect(data.sourceId))
       .catch(error => self.postMessage({ type: 'catalog-error', error: error.message }));
   }
 };

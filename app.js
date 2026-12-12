@@ -1,5 +1,14 @@
 import { Player } from './player.js';
 import { CollectionBrowser } from './collection.js';
+import { iconButton } from './icons.js';
+import './workspace.js';
+
+for (const button of document.querySelectorAll('[data-icon]')) {
+  iconButton(button, button.dataset.icon, button.getAttribute('aria-label'));
+}
+const openFile = document.getElementById('open-file');
+openFile.addEventListener('click', () => document.getElementById('music-file').click());
+document.getElementById('try-reference').addEventListener('click', () => document.getElementById('load-reference').click());
 
 const elements = {
   status: document.querySelector('#status'),
@@ -46,7 +55,9 @@ function render() {
   elements.pause.disabled = !ready || state.status !== 'playing';
   elements.stop.disabled = !ready || !['playing', 'paused'].includes(state.status);
   elements.fileInput.disabled = unavailable;
+  openFile.disabled = unavailable;
   elements.reference.disabled = unavailable;
+  document.getElementById('try-reference').disabled = unavailable;
   elements.volume.disabled = unavailable;
   elements.subtune.disabled = !ready || state.status === 'error' || state.track.subtuneCount < 2;
   if (!state.busy) elements.subtune.value = state.subtune ? String(state.subtune) : '';
@@ -66,7 +77,7 @@ function render() {
   if (elements.status.textContent !== status) elements.status.textContent = status;
 
   elements.title.textContent = state.track?.title || 'Your next listen';
-  elements.file.textContent = state.track?.filename || 'Choose a local file or try the reference track.';
+  elements.file.textContent = state.track?.filename || 'Open a file or choose a track from your collection.';
   elements.author.textContent = state.track?.author || '—';
   elements.year.textContent = state.track?.year || '—';
   elements.error.textContent = state.error;
