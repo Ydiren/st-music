@@ -53,11 +53,14 @@
 
       <section class="source-panel" aria-labelledby="collection-heading">
         <h2 id="collection-heading">Your collection</h2>
-        <p class="source-description">Browse loose music and ZIP archives in a local folder and its subfolders. Select a track to load it, then press Play.</p>
+        <p class="source-description">Browse loose music and ZIP archives in local folders, or select ZIP files directly. Select a track to load it, then press Play.</p>
         <button id="choose-folder" class="button" type="button" hidden>Choose folder</button>
         <label class="file-label folder-label" for="folder-files">Select a folder (compatible mode)</label>
         <input id="folder-files" class="file-input" type="file" webkitdirectory multiple aria-describedby="collection-hint">
-        <p id="collection-hint" class="hint">Folder access varies by browser. Both choices keep music on-device; nothing is uploaded or saved between visits.</p>
+        <label class="file-label" for="zip-files">Select ZIP files</label>
+        <input id="zip-files" class="file-input" type="file" accept=".zip" multiple aria-describedby="collection-hint">
+        <button id="reconnect-folders" class="button" type="button">Reconnect saved folders</button>
+        <p id="collection-hint" class="hint">Metadata and source paths are saved locally between visits, never audio. Nothing is uploaded. Folder access varies by browser; reconnect saved folders to grant access, or reselect folders and ZIPs to make saved tracks available.</p>
         <div class="collection-tools">
           <label class="collection-search">Search
             <input id="collection-search" type="search" placeholder="Title, composer, year, or path" aria-describedby="collection-search-hint">
@@ -79,7 +82,7 @@
           </label>
         </div>
         <p id="collection-search-hint" class="hint">Search is case-insensitive; all words must match. Unknown sort values stay last.</p>
-        <p id="collection-status" class="collection-status" role="status">No folder selected.</p>
+        <p id="collection-status" class="collection-status" role="status">Restoring saved catalog…</p>
         <p id="collection-error" class="error" role="alert" hidden></p>
         <ul id="collection-list" class="collection-list" aria-label="Music files"></ul>
         <p id="collection-empty" class="hint" hidden>No matching music files.</p>
